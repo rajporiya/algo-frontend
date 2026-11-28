@@ -1,5 +1,5 @@
-import AxiosMockAdapter from 'axios-mock-adapter'
 import axios, { AxiosHeaders, type AxiosResponse } from 'axios'
+import AxiosMockAdapter from 'axios-mock-adapter'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { authService } from '@/features/auth/services/auth.service'
 import { api, getApiErrorMessage } from './axios'
@@ -111,13 +111,25 @@ describe('authentication API', () => {
         data: { detail: 'sensitive internal error' },
       }) as AxiosResponse
 
-    expect(getApiErrorMessage(new axios.AxiosError('failed', undefined, undefined, undefined, responseFor(401))))
-      .toBe('Authentication failed. Check your credentials and try again.')
-    expect(getApiErrorMessage(new axios.AxiosError('failed', undefined, undefined, undefined, responseFor(403))))
-      .toBe('Your account is blocked or you do not have permission.')
-    expect(getApiErrorMessage(new axios.AxiosError('failed', undefined, undefined, undefined, responseFor(409))))
-      .toBe('An account with this email already exists.')
-    expect(getApiErrorMessage(new axios.AxiosError('failed', undefined, undefined, undefined, responseFor(422))))
-      .toBe('Please check the submitted information and try again.')
+    expect(
+      getApiErrorMessage(
+        new axios.AxiosError('failed', undefined, undefined, undefined, responseFor(401))
+      )
+    ).toBe('Authentication failed. Check your credentials and try again.')
+    expect(
+      getApiErrorMessage(
+        new axios.AxiosError('failed', undefined, undefined, undefined, responseFor(403))
+      )
+    ).toBe('Your account is blocked or you do not have permission.')
+    expect(
+      getApiErrorMessage(
+        new axios.AxiosError('failed', undefined, undefined, undefined, responseFor(409))
+      )
+    ).toBe('An account with this email already exists.')
+    expect(
+      getApiErrorMessage(
+        new axios.AxiosError('failed', undefined, undefined, undefined, responseFor(422))
+      )
+    ).toBe('Please check the submitted information and try again.')
   })
 })

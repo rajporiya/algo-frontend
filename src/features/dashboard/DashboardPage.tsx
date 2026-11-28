@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import { ArrowDownRight, ArrowUpRight, RefreshCw, TrendingUp } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, TrendingUp } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import {
   Area,
@@ -13,7 +13,6 @@ import {
 import { EmptyState } from '@/components/shared/EmptyState'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { getApiErrorMessage } from '@/lib/api/axios'
 import type { UserRole } from '@/types/auth'
@@ -39,7 +38,9 @@ export function DashboardPage({ userRole }: { userRole: UserRole }) {
       const dashboardSummary = await getDashboardSummary(userRole)
       setSummary(dashboardSummary)
       if (!dashboardSummary) {
-        setError('Live dashboard data is unavailable until the backend provides a dashboard endpoint.')
+        setError(
+          'Live dashboard data is unavailable until the backend provides a dashboard endpoint.'
+        )
       }
     } catch (cause) {
       setError(getApiErrorMessage(cause))
@@ -64,11 +65,6 @@ export function DashboardPage({ userRole }: { userRole: UserRole }) {
         <Card>
           <CardContent>
             <EmptyState title="Dashboard data unavailable" description={error} />
-            <div className="flex justify-center">
-              <Button variant="secondary" size="sm" onClick={() => void load()}>
-                <RefreshCw className="size-4" /> Retry
-              </Button>
-            </div>
           </CardContent>
         </Card>
       </>
@@ -85,16 +81,6 @@ export function DashboardPage({ userRole }: { userRole: UserRole }) {
         description={`Welcome back. Here is your trading overview for ${format(new Date(), 'MMMM d, yyyy')}.`}
         actions={demoMode ? <Badge tone="warning">Demo data</Badge> : undefined}
       />
-      {error && (
-        <Card className="mb-5 border-red-200">
-          <CardContent className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-red-700">{error}</p>
-            <Button variant="secondary" size="sm" onClick={() => void load()}>
-              <RefreshCw className="size-4" /> Retry
-            </Button>
-          </CardContent>
-        </Card>
-      )}
       <section aria-label="Trading statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stats.map((stat) => (
           <Card key={stat.label}>

@@ -84,15 +84,18 @@ api.interceptors.response.use(
       expireSession()
       return Promise.reject(refreshError)
     }
-  },
+  }
 )
 
 export function getApiErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
-    if (error.response?.status === 401) return 'Authentication failed. Check your credentials and try again.'
-    if (error.response?.status === 403) return 'Your account is blocked or you do not have permission.'
+    if (error.response?.status === 401)
+      return 'Authentication failed. Check your credentials and try again.'
+    if (error.response?.status === 403)
+      return 'Your account is blocked or you do not have permission.'
     if (error.response?.status === 409) return 'An account with this email already exists.'
-    if (error.response?.status === 422) return 'Please check the submitted information and try again.'
+    if (error.response?.status === 422)
+      return 'Please check the submitted information and try again.'
     if (error.response?.status === 429) return 'Too many requests. Please wait and try again.'
     if (error.response) return 'The request could not be completed. Please try again.'
     return 'Unable to reach the server. Check your connection and try again.'

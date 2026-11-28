@@ -23,7 +23,7 @@ function toAuthUser(value: unknown): AuthUser {
   if (!profile.is_active) throw new Error('This account is inactive. Contact your administrator.')
 
   const role = (['super-admin', 'sub-admin', 'normal-user'] as const).find((candidate) =>
-    profile.roles.includes(candidate),
+    profile.roles.includes(candidate)
   )
   if (!role) throw new Error('Your account does not have a supported application role.')
 

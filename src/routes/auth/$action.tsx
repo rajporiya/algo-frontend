@@ -4,15 +4,18 @@ import { PageHeader } from '@/components/shared/PageHeader'
 const unavailableActions: Record<string, { title: string; description: string }> = {
   'forgot-password': {
     title: 'Password recovery unavailable',
-    description: 'Password recovery is not available from the backend yet. Contact your administrator for help.',
+    description:
+      'Password recovery is not available from the backend yet. Contact your administrator for help.',
   },
   'reset-password': {
     title: 'Password reset unavailable',
-    description: 'Password reset is not available from the backend yet. Contact your administrator for help.',
+    description:
+      'Password reset is not available from the backend yet. Contact your administrator for help.',
   },
   'change-password': {
     title: 'Password change unavailable',
-    description: 'Password changes are not available from the backend yet. Contact your administrator for help.',
+    description:
+      'Password changes are not available from the backend yet. Contact your administrator for help.',
   },
   unauthorized: {
     title: 'Unauthorized',
@@ -20,7 +23,8 @@ const unavailableActions: Record<string, { title: string; description: string }>
   },
   'access-error': {
     title: 'Account access error',
-    description: 'Your account cannot access this page. Contact your administrator if you believe this is a mistake.',
+    description:
+      'Your account cannot access this page. Contact your administrator if you believe this is a mistake.',
   },
 }
 
