@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 import type { UserRole } from '@/types/auth'
 import { getDemoRows } from './demo-data'
 
@@ -279,8 +280,10 @@ const roleCopy: Record<UserRole, string> = {
 
 export function FeaturePage({ userRole, section }: { userRole: UserRole; section: string }) {
   const [search, setSearch] = useState('')
+  const [assignmentStatuses, setAssignmentStatuses] = useState<Record<string, boolean>>({})
   const demoMode = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true'
   const definition = definitions[userRole][section]
+  const isAssignmentPage = userRole === 'super-admin' && section === 'assignments'
   const rows = demoMode ? getDemoRows(userRole, section) : []
   const filteredRows = useMemo(
     () => rows.filter((row) => row.join(' ').toLowerCase().includes(search.toLowerCase())),
@@ -386,11 +389,35 @@ export function FeaturePage({ userRole, section }: { userRole: UserRole; section
                             key={`${section}-${row.join('|')}`}
                             className="text-slate-700 hover:bg-slate-50"
                           >
-                            {definition.columns.map((column, cellIndex) => (
-                              <td key={column} className="whitespace-nowrap px-4 py-3">
-                                {row[cellIndex] ?? '—'}
-                              </td>
-                            ))}
+                            {definition.columns.map((column, cellIndex) => {
+                              if (isAssignmentPage && column === 'Status') {
+                                const key = `${row[0]}|${row[1]}`
+                                const active =
+                                  assignmentStatuses[key] ?? row[cellIndex] === 'Active'
+                                return (
+                                  <td key={column} className="whitespace-nowrap px-4 py-3">
+                                    <div className="flex items-center gap-2">
+                                      <Switch
+                                        checked={active}
+                                        onCheckedChange={(checked) =>
+                                          setAssignmentStatuses((current) => ({
+                                            ...current,
+                                            [key]: checked,
+                                          }))
+                                        }
+                                        ariaLabel={`${active ? 'Deactivate' : 'Activate'} ${row[1]} assignment`}
+                                        disabled={!demoMode}
+                                      />
+                                    </div>
+                                  </td>
+                                )
+                              }
+                              return (
+                                <td key={column} className="whitespace-nowrap px-4 py-3">
+                                  {row[cellIndex] ?? '—'}
+                                </td>
+                              )
+                            })}
                           </tr>
                         ))}
                       </tbody>
