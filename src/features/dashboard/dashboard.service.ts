@@ -1,4 +1,3 @@
-import { api } from '@/lib/api/axios'
 import type { UserRole } from '@/types/auth'
 import type { DashboardSummary } from './dashboard.types'
 
@@ -69,10 +68,9 @@ const demoSummaries: Record<UserRole, DashboardSummary> = {
   },
 }
 
-export async function getDashboardSummary(userRole: UserRole): Promise<DashboardSummary> {
+export async function getDashboardSummary(userRole: UserRole): Promise<DashboardSummary | null> {
   if (import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true') {
     return demoSummaries[userRole]
   }
-  const { data } = await api.get<DashboardSummary>('/api/v1/dashboard/summary')
-  return data
+  return null
 }

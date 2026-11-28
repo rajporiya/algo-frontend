@@ -15,6 +15,7 @@ import { Route as SuperAdminRouteRouteImport } from './routes/super-admin/route'
 import { Route as UserRouteRouteImport } from './routes/user/route'
 import { Route as AuthActionRouteImport } from './routes/auth/$action'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as SubAdminSectionRouteImport } from './routes/sub-admin/$section'
 import { Route as SubAdminDashboardRouteImport } from './routes/sub-admin/dashboard'
 import { Route as SuperAdminSectionRouteImport } from './routes/super-admin/$section'
@@ -50,6 +51,11 @@ const AuthActionRoute = AuthActionRouteImport.update({
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/auth/login',
   path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRegisterRoute = AuthRegisterRouteImport.update({
+  id: '/auth/register',
+  path: '/auth/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubAdminSectionRoute = SubAdminSectionRouteImport.update({
@@ -90,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/user': typeof UserRouteRouteWithChildren
   '/auth/$action': typeof AuthActionRoute
   '/auth/login': typeof AuthLoginRoute
+  '/auth/register': typeof AuthRegisterRoute
   '/sub-admin/$section': typeof SubAdminSectionRoute
   '/sub-admin/dashboard': typeof SubAdminDashboardRoute
   '/super-admin/$section': typeof SuperAdminSectionRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/user': typeof UserRouteRouteWithChildren
   '/auth/$action': typeof AuthActionRoute
   '/auth/login': typeof AuthLoginRoute
+  '/auth/register': typeof AuthRegisterRoute
   '/sub-admin/$section': typeof SubAdminSectionRoute
   '/sub-admin/dashboard': typeof SubAdminDashboardRoute
   '/super-admin/$section': typeof SuperAdminSectionRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/user': typeof UserRouteRouteWithChildren
   '/auth/$action': typeof AuthActionRoute
   '/auth/login': typeof AuthLoginRoute
+  '/auth/register': typeof AuthRegisterRoute
   '/sub-admin/$section': typeof SubAdminSectionRoute
   '/sub-admin/dashboard': typeof SubAdminDashboardRoute
   '/super-admin/$section': typeof SuperAdminSectionRoute
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/user'
     | '/auth/$action'
     | '/auth/login'
+    | '/auth/register'
     | '/sub-admin/$section'
     | '/sub-admin/dashboard'
     | '/super-admin/$section'
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/user'
     | '/auth/$action'
     | '/auth/login'
+    | '/auth/register'
     | '/sub-admin/$section'
     | '/sub-admin/dashboard'
     | '/super-admin/$section'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/user'
     | '/auth/$action'
     | '/auth/login'
+    | '/auth/register'
     | '/sub-admin/$section'
     | '/sub-admin/dashboard'
     | '/super-admin/$section'
@@ -178,6 +190,7 @@ export interface RootRouteChildren {
   UserRouteRoute: typeof UserRouteRouteWithChildren
   AuthActionRoute: typeof AuthActionRoute
   AuthLoginRoute: typeof AuthLoginRoute
+  AuthRegisterRoute: typeof AuthRegisterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -222,6 +235,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/login'
       fullPath: '/auth/login'
       preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/register': {
+      id: '/auth/register'
+      path: '/auth/register'
+      fullPath: '/auth/register'
+      preLoaderRoute: typeof AuthRegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sub-admin/$section': {
@@ -318,6 +338,7 @@ const rootRouteChildren: RootRouteChildren = {
   UserRouteRoute: UserRouteRouteWithChildren,
   AuthActionRoute: AuthActionRoute,
   AuthLoginRoute: AuthLoginRoute,
+  AuthRegisterRoute: AuthRegisterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

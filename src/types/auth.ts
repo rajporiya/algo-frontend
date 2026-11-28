@@ -15,6 +15,8 @@ export interface AuthUser {
   name: string
   email: string
   role: UserRole
+  isActive: boolean
+  isBlocked: boolean
 }
 
 export interface AuthResponse {

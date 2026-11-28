@@ -154,6 +154,12 @@ function LoginPage() {
               {loading ? 'Signing in…' : 'Sign in'} {!loading && <ArrowRight className="size-4" />}
             </Button>
           </form>
+          <p className="mt-6 text-center text-sm text-muted">
+            Need an account?{' '}
+            <Link to="/auth/register" className="font-medium text-brand hover:underline">
+              Register
+            </Link>
+          </p>
           {demoEnabled && (
             <div className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-4">
               <p className="text-sm font-medium text-amber-900">Development demo</p>

@@ -1,5 +1,7 @@
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
+import { createRootRoute, Link, Outlet, useNavigate } from '@tanstack/react-router'
+import { useEffect } from 'react'
 import { Toaster } from 'sonner'
+import { useAuthStore } from '@/stores/auth/auth.store'
 
 export const Route = createRootRoute({
   notFoundComponent: () => (
@@ -14,10 +16,25 @@ export const Route = createRootRoute({
       </Link>
     </main>
   ),
-  component: () => (
+  component: RootLayout,
+})
+
+function RootLayout() {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    function handleExpiredSession() {
+      useAuthStore.getState().expire()
+      void navigate({ href: '/auth/login', replace: true })
+    }
+    window.addEventListener('auth:expired', handleExpiredSession)
+    return () => window.removeEventListener('auth:expired', handleExpiredSession)
+  }, [navigate])
+
+  return (
     <>
       <Outlet />
       <Toaster position="top-right" richColors />
     </>
-  ),
-})
+  )
+}

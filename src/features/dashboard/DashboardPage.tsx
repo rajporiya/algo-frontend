@@ -36,7 +36,11 @@ export function DashboardPage({ userRole }: { userRole: UserRole }) {
     setLoading(true)
     setError(null)
     try {
-      setSummary(await getDashboardSummary(userRole))
+      const dashboardSummary = await getDashboardSummary(userRole)
+      setSummary(dashboardSummary)
+      if (!dashboardSummary) {
+        setError('Live dashboard data is unavailable until the backend provides a dashboard endpoint.')
+      }
     } catch (cause) {
       setError(getApiErrorMessage(cause))
       setSummary(null)
@@ -53,6 +57,23 @@ export function DashboardPage({ userRole }: { userRole: UserRole }) {
     userRole === 'normal-user'
       ? 'Dashboard'
       : `${userRole === 'sub-admin' ? 'Operations' : 'Platform'} dashboard`
+  if (error && !summary) {
+    return (
+      <>
+        <PageHeader title={title} description="Your trading overview." />
+        <Card>
+          <CardContent>
+            <EmptyState title="Dashboard data unavailable" description={error} />
+            <div className="flex justify-center">
+              <Button variant="secondary" size="sm" onClick={() => void load()}>
+                <RefreshCw className="size-4" /> Retry
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </>
+    )
+  }
   const stats: DashboardStat[] = loading
     ? Array.from({ length: 6 }, (_, index) => ({ label: `Loading ${index + 1}`, value: '' }))
     : (summary?.stats ?? [])
