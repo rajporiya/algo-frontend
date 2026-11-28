@@ -25,7 +25,7 @@ import type { UserRole } from '@/types/auth'
 import { cn } from '@/lib/utils/cn'
 import { Button } from '@/components/ui/button'
 
-const navByRole: Record<UserRole, { label: string; path: string; icon: typeof LayoutDashboard }[]> = {
+const navByRole = {
   'normal-user': [
     { label: 'Home', path: '/user/dashboard', icon: LayoutDashboard },
     { label: 'Strategies', path: '/user/strategies', icon: ChartNoAxesCombined },
@@ -67,7 +67,7 @@ const navByRole: Record<UserRole, { label: string; path: string; icon: typeof La
     { label: 'Audit Logs', path: '/super-admin/audit-logs', icon: ClipboardList },
     { label: 'System Settings', path: '/super-admin/system-settings', icon: Settings },
   ],
-}
+} satisfies Record<UserRole, { label: string; path: string; icon: typeof LayoutDashboard }[]>
 
 const roleLabel: Record<UserRole, string> = {
   'normal-user': 'Trader',

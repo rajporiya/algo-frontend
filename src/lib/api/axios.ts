@@ -14,9 +14,8 @@ export function getApiErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     if (error.response?.status === 401) return 'Your session has expired. Please sign in again.'
     if (error.response?.status === 403) return 'You do not have permission to perform this action.'
-    if (error.response?.data?.detail && typeof error.response.data.detail === 'string') {
-      return error.response.data.detail
-    }
+    if (error.response?.status === 422) return 'Please review the information and try again.'
+    if (error.response?.status === 429) return 'Too many requests. Please wait and try again.'
     if (error.response) return 'The request could not be completed. Please try again.'
     return 'Unable to reach the server. Check your connection and try again.'
   }

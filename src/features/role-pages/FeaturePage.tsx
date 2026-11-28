@@ -78,7 +78,7 @@ export function FeaturePage({ role, section }: { role: UserRole; section: string
         title={definition.title}
         description={definition.description}
         actions={section === 'brokers' || section === 'users' || section === 'sub-admins' ? (
-          <Button>{section === 'brokers' ? 'Add broker' : section === 'users' ? 'Create user' : 'Create sub-admin'}</Button>
+          <Button disabled title="This action requires an enabled backend endpoint">{section === 'brokers' ? 'Add broker' : section === 'users' ? 'Create user' : 'Create sub-admin'}</Button>
         ) : undefined}
       />
       <Card>
@@ -101,7 +101,7 @@ export function FeaturePage({ role, section }: { role: UserRole; section: string
               <section className="rounded-lg border border-line p-4">
                 <h2 className="font-medium">Security</h2>
                 <p className="mt-1 text-sm text-muted">Password and session controls require the configured API.</p>
-                <Button variant="secondary" size="sm" className="mt-4">Change password</Button>
+                <Button variant="secondary" size="sm" className="mt-4" disabled>Change password</Button>
               </section>
               {role === 'normal-user' && (
                 <section className="rounded-lg border border-line p-4 md:col-span-2">
