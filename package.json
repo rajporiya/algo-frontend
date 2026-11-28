@@ -7,11 +7,13 @@
     "dev": "vite",
     "build": "tsr generate && tsc --noEmit && vite build",
     "preview": "vite preview",
+    "prepare": "husky",
     "test": "vitest run",
     "type-check": "tsr generate && tsc --noEmit --pretty",
     "lint": "biome check .",
     "format": "biome format --write .",
-    "routes:generate": "tsr generate"
+    "routes:generate": "tsr generate",
+    "lint-staged": "lint-staged"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",
@@ -40,9 +42,14 @@
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.6.0",
     "axios-mock-adapter": "^2.1.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "tailwindcss": "^4.1.11",
     "typescript": "~5.8.3",
     "vite": "^7.0.4",
     "vitest": "^5.1.2"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,jsonc,css}": "biome check --write"
   }
 }
