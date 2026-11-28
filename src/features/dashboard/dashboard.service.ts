@@ -1,7 +1,8 @@
 import { api } from '@/lib/api/axios'
+import type { UserRole } from '@/types/auth'
 import type { DashboardSummary } from './dashboard.types'
 
-const demoSummary: DashboardSummary = {
+const userDemoSummary: DashboardSummary = {
   stats: [
     { label: 'Profit / Loss', value: '₹24,850', change: '+8.4%', trend: 'up' },
     { label: 'Maximum Money Made', value: '₹38,200', change: 'This month' },
@@ -36,8 +37,42 @@ const demoSummary: DashboardSummary = {
   ],
 }
 
-export async function getDashboardSummary(): Promise<DashboardSummary> {
-  if (import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true') return demoSummary
+const demoSummaries: Record<UserRole, DashboardSummary> = {
+  'normal-user': userDemoSummary,
+  'sub-admin': {
+    ...userDemoSummary,
+    stats: [
+      { label: 'Assigned users', value: '24' },
+      { label: 'Active assigned users', value: '21' },
+      { label: 'Connected broker accounts', value: '18' },
+      { label: 'Running strategies', value: '32' },
+      { label: "Today's orders", value: '146' },
+      { label: "Today's trades", value: '82' },
+      { label: 'Operational alerts', value: '3', trend: 'down' },
+    ],
+  },
+  'super-admin': {
+    ...userDemoSummary,
+    stats: [
+      { label: 'Total users', value: '1,284' },
+      { label: 'Active users', value: '1,146' },
+      { label: 'Blocked users', value: '12' },
+      { label: 'Total Sub-Admins', value: '18' },
+      { label: 'Connected broker accounts', value: '912' },
+      { label: 'Active strategies', value: '284' },
+      { label: 'Running strategies', value: '198' },
+      { label: 'Total orders', value: '14,820' },
+      { label: 'Total trades', value: '9,614' },
+      { label: 'Worker health', value: '98.6%' },
+      { label: 'System errors', value: '2', trend: 'down' },
+    ],
+  },
+}
+
+export async function getDashboardSummary(userRole: UserRole): Promise<DashboardSummary> {
+  if (import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true') {
+    return demoSummaries[userRole]
+  }
   const { data } = await api.get<DashboardSummary>('/api/v1/dashboard/summary')
   return data
 }

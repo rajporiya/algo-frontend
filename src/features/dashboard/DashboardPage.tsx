@@ -36,14 +36,14 @@ export function DashboardPage({ userRole }: { userRole: UserRole }) {
     setLoading(true)
     setError(null)
     try {
-      setSummary(await getDashboardSummary())
+      setSummary(await getDashboardSummary(userRole))
     } catch (cause) {
       setError(getApiErrorMessage(cause))
       setSummary(null)
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [userRole])
 
   useEffect(() => {
     void load()

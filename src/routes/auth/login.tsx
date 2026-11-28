@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { getApiErrorMessage } from '@/lib/api/axios'
 import { useAuthStore } from '@/stores/auth/auth.store'
-import type { UserRole } from '@/types/auth'
+import { getRoleDashboardPath, type UserRole } from '@/types/auth'
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address.'),
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/auth/login')({
   beforeLoad: async () => {
     await useAuthStore.getState().initialize()
     const user = useAuthStore.getState().user
-    if (user) throw redirect({ href: `/${user.role}/dashboard` })
+    if (user) throw redirect({ href: getRoleDashboardPath(user.role) })
   },
   component: LoginPage,
 })
@@ -57,7 +57,7 @@ function LoginPage() {
       const user = useAuthStore.getState().user
       if (!user) throw new Error('The server did not return an authenticated user.')
       toast.success('Signed in successfully.')
-      await navigate({ href: `/${user.role}/dashboard` })
+      await navigate({ href: getRoleDashboardPath(user.role) })
     } catch (error) {
       const message = getApiErrorMessage(error)
       setFormError(message)
@@ -68,7 +68,7 @@ function LoginPage() {
   function onDemoLogin() {
     try {
       enterDemo(demoRole)
-      void navigate({ href: `/${demoRole}/dashboard` })
+      void navigate({ href: getRoleDashboardPath(demoRole) })
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Demo sign-in is unavailable.')
     }

@@ -343,7 +343,7 @@ export function FeaturePage({ userRole, section }: { userRole: UserRole; section
                   Change password
                 </Button>
               </section>
-              {role === 'normal-user' && (
+              {userRole === 'normal-user' && (
                 <section className="rounded-lg border border-line p-4 md:col-span-2">
                   <h2 className="font-medium">Appearance</h2>
                   <p className="mt-1 text-sm text-muted">
