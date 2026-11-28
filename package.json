@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsr generate && tsc -b && vite build",
+    "build": "tsr generate && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "type-check": "tsr generate && tsc -b --pretty",
+    "type-check": "tsr generate && tsc --noEmit --pretty",
     "lint": "biome check .",
     "format": "biome format --write .",
     "routes:generate": "tsr generate"

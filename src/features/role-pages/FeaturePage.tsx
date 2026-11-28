@@ -381,17 +381,14 @@ export function FeaturePage({ userRole, section }: { userRole: UserRole; section
                     </thead>
                     {filteredRows.length > 0 && (
                       <tbody className="divide-y divide-line">
-                        {filteredRows.map((row, rowIndex) => (
+                        {filteredRows.map((row) => (
                           <tr
-                            key={`${section}-${rowIndex}`}
+                            key={`${section}-${row.join('|')}`}
                             className="text-slate-700 hover:bg-slate-50"
                           >
-                            {row.map((cell, cellIndex) => (
-                              <td
-                                key={`${cell}-${cellIndex}`}
-                                className="whitespace-nowrap px-4 py-3"
-                              >
-                                {cell}
+                            {definition.columns.map((column, cellIndex) => (
+                              <td key={column} className="whitespace-nowrap px-4 py-3">
+                                {row[cellIndex] ?? '—'}
                               </td>
                             ))}
                           </tr>
