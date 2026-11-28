@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
+import { ClientManagementPage } from '@/features/super-admin/users/ClientManagementPage'
 import type { UserRole } from '@/types/auth'
 import { getDemoRows } from './demo-data'
 
@@ -289,6 +290,9 @@ export function FeaturePage({ userRole, section }: { userRole: UserRole; section
     () => rows.filter((row) => row.join(' ').toLowerCase().includes(search.toLowerCase())),
     [rows, search]
   )
+  if (userRole === 'super-admin' && section === 'users') {
+    return <ClientManagementPage />
+  }
   if (!definition) {
     return (
       <>

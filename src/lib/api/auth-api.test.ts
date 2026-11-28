@@ -101,6 +101,19 @@ describe('authentication API', () => {
     expect(getAccessToken()).toBeNull()
   })
 
+  it('clears the session when token refresh fails', async () => {
+    setTokenPair(tokenPair)
+    mock.onPost('/auth/refresh').reply(401, { detail: 'internal detail' })
+    mock.onGet('/protected').reply(401, { detail: 'expired' })
+
+    await expect(api.get('/protected')).rejects.toMatchObject({
+      response: { status: 401 },
+    })
+
+    expect(getAccessToken()).toBeNull()
+    expect(mock.history.post.map((request) => request.url)).toEqual(['/auth/refresh'])
+  })
+
   it('maps authentication failures to safe messages without exposing backend details', () => {
     const responseFor = (status: number) =>
       ({
