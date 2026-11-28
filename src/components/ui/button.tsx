@@ -1,5 +1,5 @@
-import type { ButtonHTMLAttributes } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
+import type { ButtonHTMLAttributes } from 'react'
 import { cn } from '@/lib/utils/cn'
 
 const buttonStyles = cva(
@@ -22,7 +22,7 @@ const buttonStyles = cva(
       variant: 'primary',
       size: 'default',
     },
-  },
+  }
 )
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof buttonStyles>

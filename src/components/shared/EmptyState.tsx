@@ -1,12 +1,6 @@
 import { CircleHelp } from 'lucide-react'
 
-export function EmptyState({
-  title,
-  description,
-}: {
-  title: string
-  description: string
-}) {
+export function EmptyState({ title, description }: { title: string; description: string }) {
   return (
     <div className="flex min-h-48 flex-col items-center justify-center px-6 py-10 text-center">
       <span className="mb-3 rounded-full bg-slate-100 p-3 text-slate-500">

@@ -9,5 +9,5 @@ export const Route = createFileRoute('/super-admin')({
     if (!user) throw redirect({ href: '/auth/login' })
     if (user.role !== 'super-admin') throw redirect({ href: `/${user.role}/dashboard` })
   },
-  component: () => <AppLayout role="super-admin" />,
+  component: () => <AppLayout panelRole="super-admin" />,
 })

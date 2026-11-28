@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import {
   Activity,
@@ -18,12 +17,13 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { useAuthStore } from '@/stores/auth/auth.store'
-import { getApiErrorMessage } from '@/lib/api/axios'
+import { useState } from 'react'
 import { toast } from 'sonner'
-import type { UserRole } from '@/types/auth'
-import { cn } from '@/lib/utils/cn'
 import { Button } from '@/components/ui/button'
+import { getApiErrorMessage } from '@/lib/api/axios'
+import { cn } from '@/lib/utils/cn'
+import { useAuthStore } from '@/stores/auth/auth.store'
+import type { UserRole } from '@/types/auth'
 
 const navByRole = {
   'normal-user': [
@@ -75,14 +75,14 @@ const roleLabel: Record<UserRole, string> = {
   'super-admin': 'Super Admin',
 }
 
-export function AppLayout({ role }: { role: UserRole }) {
+export function AppLayout({ panelRole }: { panelRole: UserRole }) {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const user = useAuthStore((state) => state.user)
   const signOut = useAuthStore((state) => state.signOut)
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
-  const nav = navByRole[role]
+  const nav = navByRole[panelRole]
 
   async function handleSignOut() {
     try {
@@ -107,13 +107,20 @@ export function AppLayout({ role }: { role: UserRole }) {
           >
             <Menu className="size-5" />
           </Button>
-          <span className="text-lg font-bold tracking-tight">zippix<span className="font-normal">.trade</span></span>
+          <span className="text-lg font-bold tracking-tight">
+            zippix<span className="font-normal">.trade</span>
+          </span>
           <span className="hidden rounded-full bg-white/15 px-2.5 py-1 text-xs text-white/90 sm:inline-flex">
-            {roleLabel[role]}
+            {roleLabel[panelRole]}
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" className="text-white hover:bg-white/15 hover:text-white" aria-label="Notifications">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-white hover:bg-white/15 hover:text-white"
+            aria-label="Notifications"
+          >
             <Bell className="size-5" />
           </Button>
           <div className="hidden text-right sm:block">
@@ -128,6 +135,7 @@ export function AppLayout({ role }: { role: UserRole }) {
 
       {mobileOpen && (
         <button
+          type="button"
           className="fixed inset-0 z-40 bg-slate-950/40 md:hidden"
           aria-label="Close navigation"
           onClick={() => setMobileOpen(false)}
@@ -137,7 +145,7 @@ export function AppLayout({ role }: { role: UserRole }) {
         className={cn(
           'fixed bottom-0 left-0 top-16 z-50 flex w-64 flex-col border-r border-line bg-white transition-transform md:z-20 md:translate-x-0',
           collapsed && 'md:w-[76px]',
-          mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         )}
       >
         <div className="flex h-12 items-center justify-between px-4 text-xs font-semibold uppercase tracking-wide text-muted">
@@ -163,7 +171,9 @@ export function AppLayout({ role }: { role: UserRole }) {
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
           {nav.map(({ label, path, icon: Icon }) => {
-            const active = pathname === path || (path !== `/${role}/dashboard` && pathname.startsWith(`${path}/`))
+            const active =
+              pathname === path ||
+              (path !== `/${panelRole}/dashboard` && pathname.startsWith(`${path}/`))
             return (
               <Link
                 key={path}
@@ -172,8 +182,10 @@ export function AppLayout({ role }: { role: UserRole }) {
                 title={collapsed ? label : undefined}
                 className={cn(
                   'flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors',
-                  active ? 'bg-sky-50 font-medium text-brand' : 'text-slate-600 hover:bg-slate-50 hover:text-ink',
-                  collapsed && 'md:justify-center md:px-0',
+                  active
+                    ? 'bg-sky-50 font-medium text-brand'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-ink',
+                  collapsed && 'md:justify-center md:px-0'
                 )}
               >
                 <Icon className="size-[18px] shrink-0" />
@@ -184,9 +196,10 @@ export function AppLayout({ role }: { role: UserRole }) {
         </nav>
         <div className="border-t border-line p-3">
           <button
+            type="button"
             className={cn(
               'flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-slate-600 hover:bg-red-50 hover:text-red-700',
-              collapsed && 'md:justify-center md:px-0',
+              collapsed && 'md:justify-center md:px-0'
             )}
             onClick={() => void handleSignOut()}
           >
@@ -196,7 +209,12 @@ export function AppLayout({ role }: { role: UserRole }) {
         </div>
       </aside>
 
-      <main className={cn('min-h-screen pt-16 transition-[padding] md:pl-64', collapsed && 'md:pl-[76px]')}>
+      <main
+        className={cn(
+          'min-h-screen pt-16 transition-[padding] md:pl-64',
+          collapsed && 'md:pl-[76px]'
+        )}
+      >
         <div className="mx-auto max-w-[1600px] p-4 md:p-7">
           <Outlet />
         </div>

@@ -21,8 +21,18 @@ const demoSummary: DashboardSummary = {
   ],
   activity: [
     { id: 'a1', title: 'Order executed', detail: 'NIFTY 50 · Momentum Breakout', time: '10:42 AM' },
-    { id: 'a2', title: 'Strategy started', detail: 'Bank Nifty Intraday · Angel One', time: '09:31 AM' },
-    { id: 'a3', title: 'Broker connected', detail: 'Zerodha Kite · Connection healthy', time: 'Yesterday' },
+    {
+      id: 'a2',
+      title: 'Strategy started',
+      detail: 'Bank Nifty Intraday · Angel One',
+      time: '09:31 AM',
+    },
+    {
+      id: 'a3',
+      title: 'Broker connected',
+      detail: 'Zerodha Kite · Connection healthy',
+      time: 'Yesterday',
+    },
   ],
 }
 

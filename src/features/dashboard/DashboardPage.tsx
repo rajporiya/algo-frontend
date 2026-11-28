@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { format } from 'date-fns'
+import { ArrowDownRight, ArrowUpRight, RefreshCw, TrendingUp } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   Area,
   AreaChart,
@@ -8,17 +10,15 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { ArrowDownRight, ArrowUpRight, RefreshCw, TrendingUp } from 'lucide-react'
-import { format } from 'date-fns'
-import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { PageHeader } from '@/components/shared/PageHeader'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import { getApiErrorMessage } from '@/lib/api/axios'
+import type { UserRole } from '@/types/auth'
 import { getDashboardSummary } from './dashboard.service'
 import type { DashboardStat, DashboardSummary } from './dashboard.types'
-import type { UserRole } from '@/types/auth'
 
 const currency = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -26,13 +26,13 @@ const currency = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 0,
 })
 
-export function DashboardPage({ role }: { role: UserRole }) {
+export function DashboardPage({ userRole }: { userRole: UserRole }) {
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const demoMode = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true'
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
@@ -43,25 +43,26 @@ export function DashboardPage({ role }: { role: UserRole }) {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     void load()
-  }, [])
+  }, [load])
 
-  const title = role === 'normal-user' ? 'Dashboard' : `${role === 'sub-admin' ? 'Operations' : 'Platform'} dashboard`
+  const title =
+    userRole === 'normal-user'
+      ? 'Dashboard'
+      : `${userRole === 'sub-admin' ? 'Operations' : 'Platform'} dashboard`
   const stats: DashboardStat[] = loading
     ? Array.from({ length: 6 }, (_, index) => ({ label: `Loading ${index + 1}`, value: '' }))
-    : summary?.stats ?? []
+    : (summary?.stats ?? [])
 
   return (
     <>
       <PageHeader
         title={title}
         description={`Welcome back. Here is your trading overview for ${format(new Date(), 'MMMM d, yyyy')}.`}
-        actions={
-          demoMode ? <Badge tone="warning">Demo data</Badge> : undefined
-        }
+        actions={demoMode ? <Badge tone="warning">Demo data</Badge> : undefined}
       />
       {error && (
         <Card className="mb-5 border-red-200">
@@ -75,36 +76,44 @@ export function DashboardPage({ role }: { role: UserRole }) {
       )}
       <section aria-label="Trading statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stats.map((stat) => (
-            <Card key={stat.label}>
-              <CardContent className="p-5">
-                {loading ? (
-                  <div className="animate-pulse space-y-3">
-                    <div className="h-3 w-28 rounded bg-slate-100" />
-                    <div className="h-7 w-32 rounded bg-slate-100" />
+          <Card key={stat.label}>
+            <CardContent className="p-5">
+              {loading ? (
+                <div className="animate-pulse space-y-3">
+                  <div className="h-3 w-28 rounded bg-slate-100" />
+                  <div className="h-7 w-32 rounded bg-slate-100" />
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm text-muted">{stat.label}</p>
+                    <span className="rounded-lg bg-sky-50 p-2 text-brand">
+                      <TrendingUp className="size-4" />
+                    </span>
                   </div>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm text-muted">{stat.label}</p>
-                      <span className="rounded-lg bg-sky-50 p-2 text-brand">
-                        <TrendingUp className="size-4" />
+                  <p className="mt-3 text-2xl font-semibold tracking-tight">{stat.value}</p>
+                  {stat.change && (
+                    <p className="mt-2 flex items-center gap-1 text-xs text-muted">
+                      {stat.trend === 'up' && <ArrowUpRight className="size-3.5 text-profit" />}
+                      {stat.trend === 'down' && <ArrowDownRight className="size-3.5 text-loss" />}
+                      <span
+                        className={
+                          stat.trend === 'up'
+                            ? 'text-profit'
+                            : stat.trend === 'down'
+                              ? 'text-loss'
+                              : ''
+                        }
+                      >
+                        {stat.change}
                       </span>
-                    </div>
-                    <p className="mt-3 text-2xl font-semibold tracking-tight">{stat.value}</p>
-                    {stat.change && (
-                      <p className="mt-2 flex items-center gap-1 text-xs text-muted">
-                        {stat.trend === 'up' && <ArrowUpRight className="size-3.5 text-profit" />}
-                        {stat.trend === 'down' && <ArrowDownRight className="size-3.5 text-loss" />}
-                        <span className={stat.trend === 'up' ? 'text-profit' : stat.trend === 'down' ? 'text-loss' : ''}>
-                          {stat.change}
-                        </span>
-                      </p>
-                    )}
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          ))}
+                    </p>
+                  )}
+                </>
+              )}
+            </CardContent>
+          </Card>
+        ))}
       </section>
 
       <section className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)]">
@@ -115,7 +124,10 @@ export function DashboardPage({ role }: { role: UserRole }) {
                 <h2 className="font-semibold">Performance overview</h2>
                 <p className="mt-1 text-sm text-muted">Daily profit and loss</p>
               </div>
-              <select aria-label="Performance period" className="h-9 rounded-lg border border-line bg-white px-3 text-sm">
+              <select
+                aria-label="Performance period"
+                className="h-9 rounded-lg border border-line bg-white px-3 text-sm"
+              >
                 <option>Last 7 days</option>
                 <option>Last 30 days</option>
                 <option>Last 90 days</option>
@@ -125,7 +137,10 @@ export function DashboardPage({ role }: { role: UserRole }) {
               <div className="h-[280px] animate-pulse rounded-lg bg-slate-50" />
             ) : summary?.performance.length ? (
               <ResponsiveContainer width="100%" height={280}>
-                <AreaChart data={summary.performance} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                <AreaChart
+                  data={summary.performance}
+                  margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
+                >
                   <defs>
                     <linearGradient id="pnlFill" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#4ba9c8" stopOpacity={0.24} />
@@ -133,7 +148,12 @@ export function DashboardPage({ role }: { role: UserRole }) {
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="#eef1f4" vertical={false} />
-                  <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#737373' }} />
+                  <XAxis
+                    dataKey="date"
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fontSize: 12, fill: '#737373' }}
+                  />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
@@ -141,11 +161,20 @@ export function DashboardPage({ role }: { role: UserRole }) {
                     tickFormatter={(value: number) => `₹${value / 1000}k`}
                   />
                   <Tooltip formatter={(value) => [currency.format(Number(value)), 'P&L']} />
-                  <Area type="monotone" dataKey="pnl" stroke="#16779b" strokeWidth={2.5} fill="url(#pnlFill)" />
+                  <Area
+                    type="monotone"
+                    dataKey="pnl"
+                    stroke="#16779b"
+                    strokeWidth={2.5}
+                    fill="url(#pnlFill)"
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <EmptyState title="No trading history yet" description="Performance will appear here after your first completed trade." />
+              <EmptyState
+                title="No trading history yet"
+                description="Performance will appear here after your first completed trade."
+              />
             )}
           </CardContent>
         </Card>
@@ -155,7 +184,9 @@ export function DashboardPage({ role }: { role: UserRole }) {
             <p className="mt-1 text-sm text-muted">Latest updates from your account</p>
             {loading ? (
               <div className="mt-6 space-y-5">
-                {[1, 2, 3].map((item) => <div key={item} className="h-12 animate-pulse rounded bg-slate-50" />)}
+                {[1, 2, 3].map((item) => (
+                  <div key={item} className="h-12 animate-pulse rounded bg-slate-50" />
+                ))}
               </div>
             ) : summary?.activity.length ? (
               <ul className="mt-5 divide-y divide-line">
@@ -171,7 +202,10 @@ export function DashboardPage({ role }: { role: UserRole }) {
                 ))}
               </ul>
             ) : (
-              <EmptyState title="Nothing to report" description="Recent orders, trades, and alerts will show here." />
+              <EmptyState
+                title="Nothing to report"
+                description="Recent orders, trades, and alerts will show here."
+              />
             )}
           </CardContent>
         </Card>

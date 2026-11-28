@@ -2,5 +2,5 @@ import { createFileRoute } from '@tanstack/react-router'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 
 export const Route = createFileRoute('/super-admin/dashboard')({
-  component: () => <DashboardPage role="super-admin" />,
+  component: () => <DashboardPage userRole="super-admin" />,
 })

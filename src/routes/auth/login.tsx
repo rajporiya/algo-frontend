@@ -1,15 +1,14 @@
-import { useEffect, useState } from 'react'
-import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
-import { z } from 'zod'
-import { toast } from 'sonner'
+import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router'
 import { ArrowRight, Eye, EyeOff, TrendingUp } from 'lucide-react'
-import { Link } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useAuthStore } from '@/stores/auth/auth.store'
 import { getApiErrorMessage } from '@/lib/api/axios'
+import { useAuthStore } from '@/stores/auth/auth.store'
 import type { UserRole } from '@/types/auth'
 
 const loginSchema = z.object({
@@ -37,7 +36,11 @@ function LoginPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const demoEnabled = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true'
   const [demoRole, setDemoRole] = useState<UserRole>('normal-user')
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginValues>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   })
@@ -77,7 +80,9 @@ function LoginPage() {
         <div className="absolute -right-32 -top-32 size-[520px] rounded-full border border-white/10" />
         <div className="absolute -right-20 -top-20 size-[400px] rounded-full border border-white/10" />
         <div className="relative">
-          <span className="text-2xl font-bold tracking-tight">zippix<span className="font-normal">.trade</span></span>
+          <span className="text-2xl font-bold tracking-tight">
+            zippix<span className="font-normal">.trade</span>
+          </span>
         </div>
         <div className="relative max-w-xl">
           <TrendingUp className="mb-6 size-9 text-cyan-200" />
@@ -96,24 +101,54 @@ function LoginPage() {
           <h2 className="text-2xl font-semibold tracking-tight">Welcome back</h2>
           <p className="mt-2 text-sm text-muted">Sign in to continue to your workspace.</p>
           <form className="mt-8 space-y-5" onSubmit={(event) => void onSubmit(event)}>
-            <label className="block space-y-2 text-sm font-medium">
+            <label htmlFor="login-email" className="block space-y-2 text-sm font-medium">
               Email address
-              <Input type="email" autoComplete="email" placeholder="you@example.com" {...register('email')} />
+              <Input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                {...register('email')}
+              />
               {errors.email && <span className="text-xs text-red-600">{errors.email.message}</span>}
             </label>
-            <label className="block space-y-2 text-sm font-medium">
+            <label htmlFor="login-password" className="block space-y-2 text-sm font-medium">
               Password
               <span className="relative block">
-                <Input type={visible ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" className="pr-11" {...register('password')} />
-                <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible((value) => !value)}>
+                <Input
+                  id="login-password"
+                  type={visible ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  className="pr-11"
+                  {...register('password')}
+                />
+                <button
+                  type="button"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+                  aria-label={visible ? 'Hide password' : 'Show password'}
+                  onClick={() => setVisible((value) => !value)}
+                >
                   {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </span>
-              {errors.password && <span className="text-xs text-red-600">{errors.password.message}</span>}
+              {errors.password && (
+                <span className="text-xs text-red-600">{errors.password.message}</span>
+              )}
             </label>
-            {formError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{formError}</p>}
+            {formError && (
+              <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                {formError}
+              </p>
+            )}
             <div className="flex justify-end">
-              <Link to="/auth/$action" params={{ action: 'forgot-password' }} className="text-sm font-medium text-brand hover:underline">Forgot password?</Link>
+              <Link
+                to="/auth/$action"
+                params={{ action: 'forgot-password' }}
+                className="text-sm font-medium text-brand hover:underline"
+              >
+                Forgot password?
+              </Link>
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Signing in…' : 'Sign in'} {!loading && <ArrowRight className="size-4" />}
@@ -122,14 +157,23 @@ function LoginPage() {
           {demoEnabled && (
             <div className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-4">
               <p className="text-sm font-medium text-amber-900">Development demo</p>
-              <p className="mt-1 text-xs text-amber-800">Demo access is local only and never enabled in production.</p>
+              <p className="mt-1 text-xs text-amber-800">
+                Demo access is local only and never enabled in production.
+              </p>
               <div className="mt-3 flex gap-2">
-                <select aria-label="Demo role" className="h-9 min-w-0 flex-1 rounded-lg border border-amber-200 bg-white px-2 text-sm" value={demoRole} onChange={(event) => setDemoRole(event.target.value as UserRole)}>
+                <select
+                  aria-label="Demo role"
+                  className="h-9 min-w-0 flex-1 rounded-lg border border-amber-200 bg-white px-2 text-sm"
+                  value={demoRole}
+                  onChange={(event) => setDemoRole(event.target.value as UserRole)}
+                >
                   <option value="normal-user">Normal User</option>
                   <option value="sub-admin">Sub-Admin</option>
                   <option value="super-admin">Super Admin</option>
                 </select>
-                <Button type="button" variant="secondary" size="sm" onClick={onDemoLogin}>Enter demo</Button>
+                <Button type="button" variant="secondary" size="sm" onClick={onDemoLogin}>
+                  Enter demo
+                </Button>
               </div>
             </div>
           )}
