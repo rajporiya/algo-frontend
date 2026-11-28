@@ -113,7 +113,7 @@ function LoginPage() {
             </label>
             {formError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{formError}</p>}
             <div className="flex justify-end">
-              <Link to="/auth/forgot-password" className="text-sm font-medium text-brand hover:underline">Forgot password?</Link>
+              <Link to="/auth/$action" params={{ action: 'forgot-password' }} className="text-sm font-medium text-brand hover:underline">Forgot password?</Link>
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Signing in…' : 'Sign in'} {!loading && <ArrowRight className="size-4" />}

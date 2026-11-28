@@ -25,61 +25,91 @@ export const Route = createFileRoute('/auth/$action')({
 function AuthActionPage() {
   const { action } = Route.useParams()
   const { token } = Route.useSearch()
-  const isEmailAction = action === 'forgot-password'
-  const validAction = isEmailAction || action === 'reset-password' || action === 'change-password'
-  const form = useForm({
-    resolver: zodResolver(isEmailAction ? emailSchema : passwordSchema),
-  })
+  if (action === 'forgot-password') return <ForgotPasswordForm />
+  if (action === 'reset-password' || action === 'change-password') {
+    return <PasswordActionForm action={action} token={token} />
+  }
+  return (
+    <main className="mx-auto max-w-xl px-5 py-20">
+      <PageHeader
+        title={action === 'unauthorized' ? 'Unauthorized' : 'Account access error'}
+        description="Your account cannot access this page. Contact your administrator if you believe this is a mistake."
+      />
+    </main>
+  )
+}
 
-  async function submit(values: Record<string, string>) {
-    const endpoint = isEmailAction
-      ? '/api/v1/auth/forgot-password'
-      : action === 'reset-password'
-        ? '/api/v1/auth/reset-password'
-        : '/api/v1/auth/change-password'
+function ForgotPasswordForm() {
+  const form = useForm<z.infer<typeof emailSchema>>({ resolver: zodResolver(emailSchema) })
+
+  async function submit(values: z.infer<typeof emailSchema>) {
     try {
-      await api.post(endpoint, { ...values, ...(token ? { token } : {}) })
-      toast.success('Your request has been submitted.')
+      await api.post('/api/v1/auth/forgot-password', values)
+      toast.success('If the account exists, password reset instructions will be sent.')
     } catch (error) {
       toast.error(getApiErrorMessage(error))
     }
   }
 
-  if (!validAction) {
-    return (
-      <main className="mx-auto max-w-xl px-5 py-20">
-        <PageHeader title={action === 'unauthorized' ? 'Unauthorized' : 'Account access error'} description="Your account cannot access this page. Contact your administrator if you believe this is a mistake." />
-      </main>
-    )
+  return (
+    <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 py-12">
+      <span className="mb-8 text-xl font-bold text-brand">zippix.trade</span>
+      <h1 className="text-2xl font-semibold">Forgot password</h1>
+      <p className="mt-2 text-sm text-muted">Enter your email and we will send password reset instructions.</p>
+      <form className="mt-7 space-y-5" onSubmit={(event) => void form.handleSubmit(submit)(event)}>
+        <label className="block space-y-2 text-sm font-medium">
+          Email address
+          <Input type="email" autoComplete="email" {...form.register('email')} />
+          {form.formState.errors.email?.message && (
+            <span className="text-xs text-red-600">{form.formState.errors.email.message}</span>
+          )}
+        </label>
+        <Button type="submit" disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting ? 'Submitting…' : 'Send reset instructions'}
+        </Button>
+      </form>
+    </main>
+  )
+}
+
+function PasswordActionForm({ action, token }: { action: 'reset-password' | 'change-password'; token?: string }) {
+  const form = useForm<z.infer<typeof passwordSchema>>({ resolver: zodResolver(passwordSchema) })
+
+  async function submit(values: z.infer<typeof passwordSchema>) {
+    try {
+      await api.post(
+        action === 'reset-password' ? '/api/v1/auth/reset-password' : '/api/v1/auth/change-password',
+        { ...values, ...(token ? { token } : {}) },
+      )
+      toast.success('Password updated successfully.')
+    } catch (error) {
+      toast.error(getApiErrorMessage(error))
+    }
   }
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 py-12">
       <span className="mb-8 text-xl font-bold text-brand">zippix.trade</span>
-      <h1 className="text-2xl font-semibold">{isEmailAction ? 'Forgot password' : action === 'reset-password' ? 'Reset password' : 'Change password'}</h1>
-      <p className="mt-2 text-sm text-muted">{isEmailAction ? 'Enter your email and we will send password reset instructions.' : 'Choose a new password for your account.'}</p>
+      <h1 className="text-2xl font-semibold">{action === 'reset-password' ? 'Reset password' : 'Change password'}</h1>
+      <p className="mt-2 text-sm text-muted">Choose a new password for your account.</p>
       <form className="mt-7 space-y-5" onSubmit={(event) => void form.handleSubmit(submit)(event)}>
-        {isEmailAction ? (
-          <label className="block space-y-2 text-sm font-medium">
-            Email address
-            <Input type="email" {...form.register('email')} />
-            {form.formState.errors.email?.message && <span className="text-xs text-red-600">{String(form.formState.errors.email.message)}</span>}
-          </label>
-        ) : (
-          <>
-            <label className="block space-y-2 text-sm font-medium">
-              New password
-              <Input type="password" autoComplete="new-password" {...form.register('password')} />
-              {form.formState.errors.password?.message && <span className="text-xs text-red-600">{String(form.formState.errors.password.message)}</span>}
-            </label>
-            <label className="block space-y-2 text-sm font-medium">
-              Confirm password
-              <Input type="password" autoComplete="new-password" {...form.register('confirmPassword')} />
-              {form.formState.errors.confirmPassword?.message && <span className="text-xs text-red-600">{String(form.formState.errors.confirmPassword.message)}</span>}
-            </label>
-          </>
-        )}
-        <Button type="submit" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting ? 'Submitting…' : 'Continue'}</Button>
+        <label className="block space-y-2 text-sm font-medium">
+          New password
+          <Input type="password" autoComplete="new-password" {...form.register('password')} />
+          {form.formState.errors.password?.message && (
+            <span className="text-xs text-red-600">{form.formState.errors.password.message}</span>
+          )}
+        </label>
+        <label className="block space-y-2 text-sm font-medium">
+          Confirm password
+          <Input type="password" autoComplete="new-password" {...form.register('confirmPassword')} />
+          {form.formState.errors.confirmPassword?.message && (
+            <span className="text-xs text-red-600">{form.formState.errors.confirmPassword.message}</span>
+          )}
+        </label>
+        <Button type="submit" disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting ? 'Submitting…' : 'Update password'}
+        </Button>
       </form>
     </main>
   )

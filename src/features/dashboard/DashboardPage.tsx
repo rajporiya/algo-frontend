@@ -17,7 +17,7 @@ import { EmptyState } from '@/components/shared/EmptyState'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { getApiErrorMessage } from '@/lib/api/axios'
 import { getDashboardSummary } from './dashboard.service'
-import type { DashboardSummary } from './dashboard.types'
+import type { DashboardStat, DashboardSummary } from './dashboard.types'
 import type { UserRole } from '@/types/auth'
 
 const currency = new Intl.NumberFormat('en-IN', {
@@ -50,6 +50,9 @@ export function DashboardPage({ role }: { role: UserRole }) {
   }, [])
 
   const title = role === 'normal-user' ? 'Dashboard' : `${role === 'sub-admin' ? 'Operations' : 'Platform'} dashboard`
+  const stats: DashboardStat[] = loading
+    ? Array.from({ length: 6 }, (_, index) => ({ label: `Loading ${index + 1}`, value: '' }))
+    : summary?.stats ?? []
 
   return (
     <>
@@ -71,8 +74,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
         </Card>
       )}
       <section aria-label="Trading statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {(loading ? Array.from({ length: 6 }, (_, index) => ({ label: `Loading ${index + 1}`, value: '' })) : summary?.stats ?? []).map(
-          (stat) => (
+        {stats.map((stat) => (
             <Card key={stat.label}>
               <CardContent className="p-5">
                 {loading ? (
@@ -102,8 +104,7 @@ export function DashboardPage({ role }: { role: UserRole }) {
                 )}
               </CardContent>
             </Card>
-          ),
-        )}
+          ))}
       </section>
 
       <section className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)]">
