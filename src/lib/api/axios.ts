@@ -8,7 +8,10 @@ import {
   type TokenPair,
 } from './token-storage'
 
-type RetryConfig = InternalAxiosRequestConfig & { _authRetry?: boolean }
+type RetryConfig = InternalAxiosRequestConfig & {
+  _authRetry?: boolean
+  _authToken?: string
+}
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '')
 
@@ -24,6 +27,8 @@ export const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const accessToken = getAccessToken()
+  const retryConfig = config as RetryConfig
+  retryConfig._authToken = accessToken ?? undefined
   if (accessToken) config.headers.set('Authorization', `Bearer ${accessToken}`)
   else config.headers.delete('Authorization')
   return config
@@ -75,8 +80,11 @@ api.interceptors.response.use(
 
     originalRequest._authRetry = true
     try {
-      await refreshTokens()
-      const accessToken = getAccessToken()
+      let accessToken = getAccessToken()
+      if (!accessToken || accessToken === originalRequest._authToken) {
+        await refreshTokens()
+        accessToken = getAccessToken()
+      }
       if (!accessToken) throw new Error('The refreshed session is unavailable.')
       originalRequest.headers.set('Authorization', `Bearer ${accessToken}`)
       return await api.request(originalRequest)
@@ -88,6 +96,17 @@ api.interceptors.response.use(
 )
 
 export function getApiErrorMessage(error: unknown): string {
+  if (
+    error instanceof Error &&
+    [
+      'This account is blocked. Contact your administrator.',
+      'This account is inactive. Contact your administrator.',
+      'Your account does not have a supported application role.',
+    ].includes(error.message)
+  ) {
+    return error.message
+  }
+
   if (axios.isAxiosError(error)) {
     if (error.response?.status === 401)
       return 'Authentication failed. Check your credentials and try again.'

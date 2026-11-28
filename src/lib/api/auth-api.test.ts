@@ -84,6 +84,37 @@ describe('authentication API', () => {
     expect(getAccessToken()).toBe('rotated-access-token')
   })
 
+  it('reuses a newly refreshed token when another 401 arrives later', async () => {
+    setTokenPair(tokenPair)
+    let refreshCalls = 0
+    let protectedCalls = 0
+    mock.onPost('/auth/refresh').reply(() => {
+      refreshCalls += 1
+      return [200, rotatedPair]
+    })
+    mock.onGet('/staggered-protected').reply(async (config) => {
+      protectedCalls += 1
+      if (protectedCalls <= 2) {
+        if (protectedCalls === 2) {
+          await new Promise((resolve) => setTimeout(resolve, 30))
+        }
+        return [401, { detail: 'expired' }]
+      }
+      return config.headers?.Authorization === 'Bearer rotated-access-token'
+        ? [200, { ok: true }]
+        : [401, { detail: 'expired' }]
+    })
+
+    const responses = await Promise.all([
+      api.get('/staggered-protected'),
+      api.get('/staggered-protected'),
+    ])
+
+    expect(responses.map(({ data }) => data)).toEqual([{ ok: true }, { ok: true }])
+    expect(refreshCalls).toBe(1)
+    expect(protectedCalls).toBe(4)
+  })
+
   it('clears tokens after a refreshed request is still unauthorized', async () => {
     setTokenPair(tokenPair)
     let protectedCalls = 0
@@ -144,5 +175,14 @@ describe('authentication API', () => {
         new axios.AxiosError('failed', undefined, undefined, undefined, responseFor(422))
       )
     ).toBe('Please check the submitted information and try again.')
+    expect(
+      getApiErrorMessage(new Error('This account is blocked. Contact your administrator.'))
+    ).toBe('This account is blocked. Contact your administrator.')
+    expect(
+      getApiErrorMessage(new Error('This account is inactive. Contact your administrator.'))
+    ).toBe('This account is inactive. Contact your administrator.')
+    expect(getApiErrorMessage(new Error('raw internal error'))).toBe(
+      'An unexpected error occurred. Please try again.'
+    )
   })
 })
