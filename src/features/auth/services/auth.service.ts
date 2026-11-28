@@ -1,6 +1,6 @@
+import { z } from 'zod'
 import { api } from '@/lib/api/axios'
 import type { AuthUser } from '@/types/auth'
-import { z } from 'zod'
 
 const authUserSchema = z.object({
   id: z.string(),

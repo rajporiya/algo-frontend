@@ -1,4 +1,5 @@
 import { Search } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Badge } from '@/components/ui/badge'
@@ -6,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import type { UserRole } from '@/types/auth'
+import { getDemoRows } from './demo-data'
 
 interface FeatureDefinition {
   title: string
@@ -276,7 +278,14 @@ const roleCopy: Record<UserRole, string> = {
 }
 
 export function FeaturePage({ userRole, section }: { userRole: UserRole; section: string }) {
+  const [search, setSearch] = useState('')
+  const demoMode = import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true'
   const definition = definitions[userRole][section]
+  const rows = demoMode ? getDemoRows(userRole, section) : []
+  const filteredRows = useMemo(
+    () => rows.filter((row) => row.join(' ').toLowerCase().includes(search.toLowerCase())),
+    [rows, search]
+  )
   if (!definition) {
     return (
       <>
@@ -321,9 +330,13 @@ export function FeaturePage({ userRole, section }: { userRole: UserRole; section
                 <Input
                   className="pl-9"
                   placeholder={`Search ${definition.title.toLowerCase()}...`}
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
                 />
               </div>
-              <Badge tone="info">API connection required</Badge>
+              <Badge tone={demoMode ? 'warning' : 'info'}>
+                {demoMode ? 'Demo data' : 'API connection required'}
+              </Badge>
             </div>
           )}
           {isSettings ? (
@@ -366,13 +379,40 @@ export function FeaturePage({ userRole, section }: { userRole: UserRole; section
                         ))}
                       </tr>
                     </thead>
+                    {filteredRows.length > 0 && (
+                      <tbody className="divide-y divide-line">
+                        {filteredRows.map((row, rowIndex) => (
+                          <tr
+                            key={`${section}-${rowIndex}`}
+                            className="text-slate-700 hover:bg-slate-50"
+                          >
+                            {row.map((cell, cellIndex) => (
+                              <td
+                                key={`${cell}-${cellIndex}`}
+                                className="whitespace-nowrap px-4 py-3"
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    )}
                   </table>
                 </div>
               )}
-              <EmptyState
-                title={`No ${definition.title.toLowerCase()} found`}
-                description={`There is no data available for ${roleCopy[userRole]}. Connect the corresponding API endpoint to load live records here.`}
-              />
+              {filteredRows.length === 0 && (
+                <EmptyState
+                  title={
+                    search ? 'No matching records' : `No ${definition.title.toLowerCase()} found`
+                  }
+                  description={
+                    demoMode
+                      ? 'No demonstration records are available for this section.'
+                      : `There is no data available for ${roleCopy[userRole]}. Connect the corresponding API endpoint to load live records here.`
+                  }
+                />
+              )}
             </>
           )}
         </CardContent>
