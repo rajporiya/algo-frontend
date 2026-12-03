@@ -38,6 +38,17 @@ export const tradingService = {
       .data
   },
 
+  async zerodhaLoginUrl(id: string): Promise<string> {
+    return (await api.get<{ url: string }>(`/brokers/accounts/${id}/zerodha/login-url`)).data.url
+  },
+  async zerodhaSession(id: string, requestToken: string): Promise<BrokerAccount> {
+    return (
+      await api.post<BrokerAccount>(`/brokers/accounts/${id}/zerodha/session`, {
+        request_token: requestToken,
+      })
+    ).data
+  },
+
   async listStrategies(): Promise<Strategy[]> {
     return (await api.get<Strategy[]>('/strategies')).data
   },

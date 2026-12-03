@@ -61,4 +61,17 @@ describe('trading service', () => {
       .catch((caught) => caught)
     expect(getTradingErrorMessage(error)).toBe('Strategy is switched off')
   })
+  it('fetches the Zerodha login address and finishes the daily login', async () => {
+    mock
+      .onGet('/brokers/accounts/a1/zerodha/login-url')
+      .reply(200, { url: 'https://kite.zerodha.com/connect/login?v=3&api_key=key' })
+    mock.onPost('/brokers/accounts/a1/zerodha/session').reply((config) => {
+      expect(JSON.parse(config.data)).toEqual({ request_token: 'tok123' })
+      return [200, { id: 'a1', login_required: false }]
+    })
+
+    expect(await tradingService.zerodhaLoginUrl('a1')).toContain('kite.zerodha.com')
+    const account = await tradingService.zerodhaSession('a1', 'tok123')
+    expect(account.login_required).toBe(false)
+  })
 })

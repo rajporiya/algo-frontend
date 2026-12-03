@@ -10,16 +10,18 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { getTradingErrorMessage, tradingService } from './trading.service'
 import type { BrokerAccount, BrokerInfo, BrokerMode } from './trading.types'
+import { ZERODHA_ACCOUNT_KEY } from './zerodha'
 
 const fieldLabels: Record<string, string> = {
   api_key: 'API key',
   client_code: 'Client code',
   pin: 'PIN',
   totp_secret: 'TOTP secret',
+  api_secret: 'API secret',
   client_id: 'Client ID',
   access_token: 'Access token',
 }
-const secretFields = new Set(['pin', 'totp_secret', 'access_token', 'api_key'])
+const secretFields = new Set(['pin', 'totp_secret', 'access_token', 'api_key', 'api_secret'])
 
 function brokerLabel(name: string) {
   return name.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
@@ -52,6 +54,25 @@ export function BrokerAccountsPage() {
   useEffect(() => {
     void load()
   }, [load])
+
+  async function zerodhaLogin(account: BrokerAccount) {
+    setBusyId(account.id)
+    try {
+      const url = await tradingService.zerodhaLoginUrl(account.id)
+      // Zerodha sends the browser back to our callback page, which needs to know the account.
+      try {
+        sessionStorage.setItem(ZERODHA_ACCOUNT_KEY, account.id)
+      } catch {
+        toast.error('Your browser blocked storage, so the Zerodha login cannot finish.')
+        return
+      }
+      window.location.assign(url)
+    } catch (error) {
+      toast.error(getTradingErrorMessage(error))
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   async function testLogin(account: BrokerAccount) {
     setBusyId(account.id)
@@ -139,9 +160,13 @@ export function BrokerAccountsPage() {
                         </Badge>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
-                        <Badge tone={account.status === 'connected' ? 'success' : 'warning'}>
-                          {account.status}
-                        </Badge>
+                        {account.login_required ? (
+                          <Badge tone="warning">Login required today</Badge>
+                        ) : (
+                          <Badge tone={account.status === 'connected' ? 'success' : 'warning'}>
+                            {account.status}
+                          </Badge>
+                        )}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
                         {account.last_login_at
@@ -150,6 +175,16 @@ export function BrokerAccountsPage() {
                       </td>
                       <td className="whitespace-nowrap px-4 py-3">
                         <div className="flex gap-2">
+                          {account.broker === 'zerodha' && account.mode === 'live' && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={busyId === account.id}
+                              onClick={() => void zerodhaLogin(account)}
+                            >
+                              Login to Zerodha
+                            </Button>
+                          )}
                           <Button
                             type="button"
                             size="sm"

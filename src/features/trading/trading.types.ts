@@ -13,6 +13,8 @@ export interface BrokerAccount {
   mode: BrokerMode
   status: string
   last_login_at: string | null
+  token_expires_at: string | null
+  login_required: boolean
 }
 
 export interface BrokerAccountInput {
