@@ -22,6 +22,7 @@ import { Route as SuperAdminSectionRouteImport } from './routes/super-admin/$sec
 import { Route as SuperAdminDashboardRouteImport } from './routes/super-admin/dashboard'
 import { Route as UserSectionRouteImport } from './routes/user/$section'
 import { Route as UserDashboardRouteImport } from './routes/user/dashboard'
+import { Route as UserZerodhaCallbackRouteImport } from './routes/user/zerodha-callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +89,11 @@ const UserDashboardRoute = UserDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => UserRouteRoute,
 } as any)
+const UserZerodhaCallbackRoute = UserZerodhaCallbackRouteImport.update({
+  id: '/zerodha-callback',
+  path: '/zerodha-callback',
+  getParentRoute: () => UserRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/super-admin/dashboard': typeof SuperAdminDashboardRoute
   '/user/$section': typeof UserSectionRoute
   '/user/dashboard': typeof UserDashboardRoute
+  '/user/zerodha-callback': typeof UserZerodhaCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/super-admin/dashboard': typeof SuperAdminDashboardRoute
   '/user/$section': typeof UserSectionRoute
   '/user/dashboard': typeof UserDashboardRoute
+  '/user/zerodha-callback': typeof UserZerodhaCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/super-admin/dashboard': typeof SuperAdminDashboardRoute
   '/user/$section': typeof UserSectionRoute
   '/user/dashboard': typeof UserDashboardRoute
+  '/user/zerodha-callback': typeof UserZerodhaCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/super-admin/dashboard'
     | '/user/$section'
     | '/user/dashboard'
+    | '/user/zerodha-callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/super-admin/dashboard'
     | '/user/$section'
     | '/user/dashboard'
+    | '/user/zerodha-callback'
   id:
     | '__root__'
     | '/'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/super-admin/dashboard'
     | '/user/$section'
     | '/user/dashboard'
+    | '/user/zerodha-callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -286,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserDashboardRouteImport
       parentRoute: typeof UserRouteRoute
     }
+    '/user/zerodha-callback': {
+      id: '/user/zerodha-callback'
+      path: '/zerodha-callback'
+      fullPath: '/user/zerodha-callback'
+      preLoaderRoute: typeof UserZerodhaCallbackRouteImport
+      parentRoute: typeof UserRouteRoute
+    }
   }
 }
 
@@ -320,11 +339,13 @@ const SuperAdminRouteRouteWithChildren = SuperAdminRouteRoute._addFileChildren(
 interface UserRouteRouteChildren {
   UserSectionRoute: typeof UserSectionRoute
   UserDashboardRoute: typeof UserDashboardRoute
+  UserZerodhaCallbackRoute: typeof UserZerodhaCallbackRoute
 }
 
 const UserRouteRouteChildren: UserRouteRouteChildren = {
   UserSectionRoute: UserSectionRoute,
   UserDashboardRoute: UserDashboardRoute,
+  UserZerodhaCallbackRoute: UserZerodhaCallbackRoute,
 }
 
 const UserRouteRouteWithChildren = UserRouteRoute._addFileChildren(
