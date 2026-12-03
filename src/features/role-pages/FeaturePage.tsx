@@ -8,6 +8,9 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { ClientManagementPage } from '@/features/super-admin/users/ClientManagementPage'
+import { BrokerAccountsPage } from '@/features/trading/BrokerAccountsPage'
+import { StrategiesPage } from '@/features/trading/StrategiesPage'
+import { StrategyAdminPage } from '@/features/trading/StrategyAdminPage'
 import type { UserRole } from '@/types/auth'
 import { getDemoRows } from './demo-data'
 
@@ -293,6 +296,9 @@ export function FeaturePage({ userRole, section }: { userRole: UserRole; section
   if (userRole === 'super-admin' && section === 'users') {
     return <ClientManagementPage />
   }
+  if (userRole === 'normal-user' && section === 'brokers') return <BrokerAccountsPage />
+  if (userRole === 'normal-user' && section === 'strategies') return <StrategiesPage />
+  if (userRole === 'super-admin' && section === 'strategies') return <StrategyAdminPage />
   if (!definition) {
     return (
       <>
